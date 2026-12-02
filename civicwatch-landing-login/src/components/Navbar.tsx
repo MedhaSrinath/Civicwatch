@@ -42,6 +42,8 @@ export function Navbar() {
     return '/dashboard';
   };
 
+  const getMapPath = () => user?.role === 'officer' ? '/officer/map' : '/map';
+
   const getInitials = (name: string) => {
     return name
       .split(' ')
@@ -74,11 +76,11 @@ export function Navbar() {
               >
                 Dashboard
               </Link>
-              {user.role === 'citizen' && (
+              {user.role !== 'admin' && (
                 <Link
-                  to="/map"
+                  to={getMapPath()}
                   className={`px-3 py-1.5 rounded-md text-xs font-semibold tracking-wide transition-colors ${
-                    location.pathname === '/map'
+                    location.pathname === getMapPath()
                       ? 'bg-[#12345B] text-white'
                       : 'text-[#66727A] hover:text-[#12345B] hover:bg-slate-100'
                   }`}

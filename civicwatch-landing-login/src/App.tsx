@@ -13,6 +13,7 @@ import { CitizenMapPage } from './screens/citizen/CitizenMapPage';
 import { ReportIssuePage } from './screens/citizen/ReportIssuePage';
 import { ComplaintDetailPage } from './screens/citizen/ComplaintDetailPage';
 import { OfficerDashboard } from './screens/officer/OfficerDashboard';
+import { OfficerMapPage } from './screens/officer/OfficerMapPage';
 import { AdminDashboard } from './screens/admin/AdminDashboard';
 
 export default function App() {
@@ -52,6 +53,11 @@ export default function App() {
           <Route path="/officer" element={
             <ProtectedRoute allowedRoles={['officer']}>
               <OfficerDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/officer/map" element={
+            <ProtectedRoute allowedRoles={['officer']}>
+              <OfficerMapPage />
             </ProtectedRoute>
           } />
 

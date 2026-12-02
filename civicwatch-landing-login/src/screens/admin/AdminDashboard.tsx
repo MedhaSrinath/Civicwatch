@@ -15,10 +15,35 @@ export function AdminDashboard() {
   const [loadingComplaints, setLoadingComplaints] = useState(false);
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
+  const [complaintSearch, setComplaintSearch] = useState('');
+  const [complaintSort, setComplaintSort] = useState<'newest' | 'oldest' | 'priority'>('newest');
   const [currentComplaintPage, setCurrentComplaintPage] = useState(1);
   const complaintsPerPage = 4;
-  const totalComplaintPages = Math.ceil(complaints.length / complaintsPerPage);
-  const paginatedComplaints = complaints.slice(
+  const filteredComplaints = complaints
+    .filter(complaint => {
+      const search = complaintSearch.trim().toLowerCase();
+      if (!search) return true;
+
+      return [
+        complaint.complaintId,
+        complaint.title,
+        complaint.location,
+        complaint.citizen?.name,
+        complaint.citizen?.email
+      ].some(value => value?.toLowerCase().includes(search));
+    })
+    .sort((a, b) => {
+      if (complaintSort === 'oldest') {
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      }
+      if (complaintSort === 'priority') {
+        const priorityOrder: Record<string, number> = { High: 3, Medium: 2, Low: 1 };
+        return (priorityOrder[b.priority] || 0) - (priorityOrder[a.priority] || 0);
+      }
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  const totalComplaintPages = Math.ceil(filteredComplaints.length / complaintsPerPage);
+  const paginatedComplaints = filteredComplaints.slice(
     (currentComplaintPage - 1) * complaintsPerPage,
     currentComplaintPage * complaintsPerPage
   );
@@ -68,9 +93,17 @@ export function AdminDashboard() {
 
   useEffect(() => {
     fetchMetadata();
-    fetchComplaints();
     fetchMapComplaints();
   }, []);
+
+  useEffect(() => {
+    setCurrentComplaintPage(1);
+    fetchComplaints();
+  }, [statusFilter, priorityFilter]);
+
+  useEffect(() => {
+    setCurrentComplaintPage(1);
+  }, [complaintSearch, complaintSort]);
 
   useEffect(() => {
     if (activeTab === 'map') fetchMapComplaints();
@@ -307,15 +340,16 @@ export function AdminDashboard() {
         {activeTab === 'complaints' && (
           <div>
             {/* Filters */}
-            <div className="card p-4 mb-6 flex flex-wrap items-center gap-4">
-              <div className="flex-1 min-w-[200px]">
-                <label className="text-xs font-bold block mb-1" style={{ color: 'var(--text-muted)' }}>STATUS FILTER</label>
+            <div className="bg-white rounded-2xl border border-[#D5D7D4] p-4 mb-6 grid grid-cols-1 md:grid-cols-[190px_180px_minmax(0,1fr)_210px] gap-3 shadow-xs">
+              <div>
+                <label htmlFor="admin-status-filter" className="block text-[11px] font-bold text-[#8E9BAA] uppercase tracking-wider mb-1.5">Status</label>
                 <select
-                  className="form-input text-xs"
+                  id="admin-status-filter"
+                  className="w-full h-10 px-3 text-sm font-semibold rounded-lg border border-[#D5D7D4] bg-white text-[#12345B] outline-none cursor-pointer focus:border-[#12345B]"
                   value={statusFilter}
-                  onChange={e => { setStatusFilter(e.target.value); }}
+                  onChange={e => setStatusFilter(e.target.value)}
                 >
-                  <option value="">All Statuses</option>
+                  <option value="">All statuses</option>
                   <option value="Pending">Pending</option>
                   <option value="Assigned">Assigned</option>
                   <option value="In Progress">In Progress</option>
@@ -325,39 +359,59 @@ export function AdminDashboard() {
                 </select>
               </div>
 
-              <div className="flex-1 min-w-[200px]">
-                <label className="text-xs font-bold block mb-1" style={{ color: 'var(--text-muted)' }}>PRIORITY FILTER</label>
+              <div>
+                <label htmlFor="admin-priority-filter" className="block text-[11px] font-bold text-[#8E9BAA] uppercase tracking-wider mb-1.5">Priority</label>
                 <select
-                  className="form-input text-xs"
+                  id="admin-priority-filter"
+                  className="w-full h-10 px-3 text-sm font-semibold rounded-lg border border-[#D5D7D4] bg-white text-[#12345B] outline-none cursor-pointer focus:border-[#12345B]"
                   value={priorityFilter}
-                  onChange={e => { setPriorityFilter(e.target.value); }}
+                  onChange={e => setPriorityFilter(e.target.value)}
                 >
-                  <option value="">All Priorities</option>
+                  <option value="">All priorities</option>
                   <option value="High">High</option>
                   <option value="Medium">Medium</option>
                   <option value="Low">Low</option>
                 </select>
               </div>
 
-              <div className="self-end">
-                <button
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    setCurrentComplaintPage(1);
-                    fetchComplaints();
-                  }}
+              <div>
+                <label htmlFor="admin-complaint-search" className="block text-[11px] font-bold text-[#8E9BAA] uppercase tracking-wider mb-1.5">Search</label>
+                <div className="relative">
+                  <span className="absolute left-3 top-2.5 text-[#8E9BAA] text-sm">🔍</span>
+                  <input
+                    id="admin-complaint-search"
+                    type="search"
+                    placeholder="Search complaint ID, title, area, or citizen..."
+                    value={complaintSearch}
+                    onChange={e => setComplaintSearch(e.target.value)}
+                    className="w-full h-10 pl-10 pr-3 text-sm rounded-lg border border-[#D5D7D4] focus:border-[#12345B] focus:ring-1 focus:ring-[#12345B] outline-none bg-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="admin-complaint-sort" className="block text-[11px] font-bold text-[#8E9BAA] uppercase tracking-wider mb-1.5">Sort by</label>
+                <select
+                  id="admin-complaint-sort"
+                  className="w-full h-10 px-3 text-sm font-semibold rounded-lg border border-[#D5D7D4] bg-white text-[#12345B] outline-none cursor-pointer focus:border-[#12345B]"
+                  value={complaintSort}
+                  onChange={e => setComplaintSort(e.target.value as 'newest' | 'oldest' | 'priority')}
                 >
-                  Apply Filters
-                </button>
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="priority">High priority first</option>
+                </select>
               </div>
             </div>
 
             {/* Complaints Table */}
             {loadingComplaints ? (
               <div className="text-center py-12" style={{ color: 'var(--text-muted)' }}>Loading complaints...</div>
-            ) : complaints.length === 0 ? (
+            ) : filteredComplaints.length === 0 ? (
               <div className="card text-center py-12 px-6">
-                <div className="text-base font-semibold" style={{ color: 'var(--navy)' }}>No complaints found</div>
+                <div className="text-base font-semibold" style={{ color: 'var(--navy)' }}>
+                  {complaints.length === 0 ? 'No complaints found' : 'No complaints match your search'}
+                </div>
               </div>
             ) : (
               <>
@@ -418,7 +472,7 @@ export function AdminDashboard() {
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-5 text-xs" style={{ color: 'var(--text-muted)' }}>
                   <span>
                     Showing {(currentComplaintPage - 1) * complaintsPerPage + 1}–
-                    {Math.min(currentComplaintPage * complaintsPerPage, complaints.length)} of {complaints.length} complaints
+                    {Math.min(currentComplaintPage * complaintsPerPage, filteredComplaints.length)} of {filteredComplaints.length} complaints
                   </span>
                   {totalComplaintPages > 1 && (
                     <nav aria-label="All complaint pagination" className="flex items-center gap-3">
