@@ -305,23 +305,25 @@ export function OfficerDashboard() {
               </span>
               {totalPages > 1 && (
                 <nav aria-label="Assigned complaint pagination" className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
-                    disabled={currentPage === 1}
-                    className="btn btn-outline btn-sm text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Previous
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
+                      disabled={currentPage === 1}
+                      className="btn btn-outline btn-sm text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))}
+                      disabled={currentPage === totalPages}
+                      className="btn btn-outline btn-sm text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Next
+                    </button>
+                  </div>
                   <span>Page {currentPage} of {totalPages}</span>
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))}
-                    disabled={currentPage === totalPages}
-                    className="btn btn-outline btn-sm text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Next
-                  </button>
                 </nav>
               )}
             </div>

@@ -79,7 +79,7 @@ export function LandingPage() {
 
       {/* ── Top Micro-Bar ───────────────────────────────────────────── */}
       <div className="bg-[#0B2742] text-white/90 text-[11px] py-1.5 px-6 border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
             <span className="font-semibold text-emerald-400">Live Municipal Dashboard:</span>
@@ -95,7 +95,7 @@ export function LandingPage() {
 
       {/* ── Navigation ──────────────────────────────────────────────── */}
       <nav className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#D5D7D4]">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-[1440px] mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-10">
             <CivicLogo size="md" />
             <div className="hidden md:flex items-center gap-6 text-[13px] font-semibold text-[#66727A]">
@@ -115,7 +115,7 @@ export function LandingPage() {
       </nav>
 
       {/* ── BENTO GRID HERO ─────────────────────────────────────────── */}
-      <section id="bento-overview" className="pt-10 pb-8 px-6 max-w-7xl mx-auto">
+      <section id="bento-overview" className="pt-10 pb-8 px-6 max-w-[1440px] mx-auto">
         <div className="mb-8">
           <h1 className="text-4xl sm:text-5xl font-black text-[#12345B] tracking-tight leading-none font-display">
             The Transparent Civic Operating System
@@ -225,14 +225,14 @@ export function LandingPage() {
           </div>
 
           {/* Tile 3: Live On-Duty Officer Card (Spans 6 cols) */}
-          <div className="md:col-span-6 bg-white rounded-2xl border border-[#D5D7D4] p-6 shadow-xs flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-4">
+          <div className="md:col-span-6 bg-white rounded-2xl border border-[#D5D7D4] p-5 shadow-xs flex flex-col gap-3">
+            <div className="flex items-center justify-between">
               <span className="text-[11px] font-mono uppercase tracking-wider text-[#8E9BAA]">Assigned Field Staff</span>
               <span className="badge badge-resolved text-[9px]">ONLINE</span>
             </div>
 
-            <div className="flex items-center gap-3.5 mb-4">
-              <div className="w-12 h-12 rounded-xl bg-[#12345B] text-white text-base font-bold flex items-center justify-center font-display shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#12345B] text-white text-sm font-bold flex items-center justify-center font-display shadow-sm">
                 RK
               </div>
               <div>
@@ -242,29 +242,29 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#F6F5F1] text-xs text-[#17212B] border border-[#E7E6E1]">
+            <div className="p-2 rounded-xl bg-[#F6F5F1] text-xs text-[#17212B] border border-[#E7E6E1]">
               <span className="font-bold text-[#12345B]">Active Role:</span> Direct administrative responsibility for Ward 104 & Ward 105 infrastructure.
             </div>
           </div>
 
           {/* Tile 4: Average Resolution Performance (Spans 6 cols) */}
-          <div className="md:col-span-6 bg-white rounded-2xl border border-[#D5D7D4] p-6 shadow-xs flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-2">
+          <div className="md:col-span-6 bg-white rounded-2xl border border-[#D5D7D4] p-5 shadow-xs flex flex-col gap-3">
+            <div className="flex items-center justify-between">
               <span className="text-[11px] font-mono uppercase tracking-wider text-[#8E9BAA]">Turnaround SLA</span>
               <span className="text-xs font-bold text-[#C47A32]">Target: &lt; 5 Days</span>
             </div>
 
-            <div className="my-2">
-              <div className="text-4xl font-black text-[#12345B] font-display">4.6 Days</div>
+            <div>
+              <div className="text-3xl font-black text-[#12345B] font-display">4.6 Days</div>
               <div className="text-xs text-[#66727A] mt-1">Average time from citizen report to verified closure</div>
             </div>
 
-            <div className="space-y-1.5 pt-2">
+            <div className="space-y-1">
               <div className="flex justify-between text-[11px] font-mono text-[#8E9BAA]">
                 <span>Routing Speed: 1.2h</span>
                 <span>Work: 3.4d</span>
               </div>
-              <div className="w-full bg-[#E7E6E1] h-2 rounded-full overflow-hidden">
+              <div className="w-full bg-[#E7E6E1] h-1.5 rounded-full overflow-hidden">
                 <div className="bg-[#3F6B52] h-full rounded-full" style={{ width: '88%' }}></div>
               </div>
             </div>
@@ -275,8 +275,8 @@ export function LandingPage() {
 
       {/* ── COMMUNITY STORIES ───────────────────────────────────────── */}
       <section id="success-stories" className="pt-8 pb-12 bg-[#EFEDE8] border-y border-[#D5D7D4]">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex items-end justify-between gap-4 mb-8">
+        <div className="max-w-[1440px] mx-auto px-6">
+          <div className="flex items-end justify-between gap-4 mb-6">
             <div className="max-w-2xl">
               <span className="text-xs font-bold uppercase tracking-wider text-[#C47A32]">Civic change, close to home</span>
               <h2 className="text-3xl font-black text-[#12345B] tracking-tight mt-1">Small fixes. Everyday difference.</h2>
@@ -306,34 +306,34 @@ export function LandingPage() {
 
           <div
             ref={storiesTrackRef}
-            className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3"
+            className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3"
             aria-label="Illustrative civic improvement stories"
           >
             {resolutionStories.map(story => (
               <article
                 key={story.title}
-                className="snap-start shrink-0 basis-[78%] sm:basis-[42%] lg:basis-[28%] bg-white rounded-2xl border border-[#D5D7D4] shadow-xs overflow-hidden flex flex-col"
+                className="snap-start shrink-0 basis-[82%] sm:basis-[40%] lg:basis-[320px] bg-white rounded-2xl border border-[#D5D7D4] shadow-xs overflow-hidden flex flex-col"
               >
                 <img
                   src={story.image}
                   alt={story.imageAlt}
                   loading="lazy"
-                  className="w-full h-44 sm:h-48 object-contain bg-[#F6F5F1]"
+                  className="w-full h-36 sm:h-40 object-contain bg-[#F6F5F1]"
                 />
-                <div className="p-4 flex flex-col flex-1">
+                <div className="p-3 flex flex-col flex-1">
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#C47A32]">
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-[#C47A32]">
                       Sample story
                     </span>
-                    <span className="text-[10px] font-semibold text-[#66727A]">
+                    <span className="text-[9px] font-semibold text-[#66727A]">
                       {story.category}
                     </span>
                   </div>
-                  <h3 className="font-bold text-sm text-[#12345B] mb-2">{story.title}</h3>
-                  <blockquote className="text-xs text-[#66727A] leading-relaxed">
+                  <h3 className="font-bold text-xs text-[#12345B] mb-1.5">{story.title}</h3>
+                  <blockquote className="text-[11px] text-[#66727A] leading-snug line-clamp-3">
                     “{story.feedback}”
                   </blockquote>
-                  <div className="mt-auto pt-4 flex items-center justify-between gap-2 text-[10px] text-[#8E9BAA]">
+                  <div className="mt-auto pt-3 flex items-center justify-between gap-2 text-[9px] text-[#8E9BAA]">
                     <span>Illustrative feedback · India</span>
                     <span className="font-semibold text-[#3F6B52]">{story.timeline}</span>
                   </div>
@@ -349,7 +349,7 @@ export function LandingPage() {
 
       {/* ── FOOTER ────────────────────────────────────────────────────── */}
       <footer className="bg-[#0B2742] text-white pt-12 pb-8 border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
+        <div className="max-w-[1440px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
           <div>
             <strong className="text-white">CivicWatch</strong> · CS3301 Full Stack Development · RV University
           </div>

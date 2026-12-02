@@ -422,23 +422,25 @@ export function AdminDashboard() {
                   </span>
                   {totalComplaintPages > 1 && (
                     <nav aria-label="All complaint pagination" className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setCurrentComplaintPage(page => Math.max(1, page - 1))}
-                        disabled={currentComplaintPage === 1}
-                        className="btn btn-secondary btn-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        Previous
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setCurrentComplaintPage(page => Math.max(1, page - 1))}
+                          disabled={currentComplaintPage === 1}
+                          className="btn btn-secondary btn-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          Previous
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCurrentComplaintPage(page => Math.min(totalComplaintPages, page + 1))}
+                          disabled={currentComplaintPage === totalComplaintPages}
+                          className="btn btn-secondary btn-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          Next
+                        </button>
+                      </div>
                       <span>Page {currentComplaintPage} of {totalComplaintPages}</span>
-                      <button
-                        type="button"
-                        onClick={() => setCurrentComplaintPage(page => Math.min(totalComplaintPages, page + 1))}
-                        disabled={currentComplaintPage === totalComplaintPages}
-                        className="btn btn-secondary btn-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        Next
-                      </button>
                     </nav>
                   )}
                 </div>

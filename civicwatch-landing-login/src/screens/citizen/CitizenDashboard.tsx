@@ -5,6 +5,16 @@ import type { Complaint } from '../../types';
 import { Navbar } from '../../components/Navbar';
 import toast from 'react-hot-toast';
 
+const statusOptions = [
+  { value: 'all', label: 'All statuses' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'assigned', label: 'Assigned' },
+  { value: 'in progress', label: 'In progress' },
+  { value: 'resolved', label: 'Resolved' },
+  { value: 'closed', label: 'Closed' },
+  { value: 'reopened', label: 'Reopened' }
+];
+
 export function CitizenDashboard() {
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
@@ -84,13 +94,6 @@ export function CitizenDashboard() {
     }
   };
 
-  const counts = {
-    total: complaints.length,
-    active: complaints.filter(c => ['Pending', 'Assigned', 'In Progress', 'Reopened'].includes(c.status)).length,
-    resolved: complaints.filter(c => c.status === 'Resolved').length,
-    closed: complaints.filter(c => c.status === 'Closed').length
-  };
-
   return (
     <div className="min-h-screen flex flex-col selection:bg-[#C47A32]/20" style={{ background: '#F4F3EF' }}>
       <Navbar />
@@ -118,120 +121,73 @@ export function CitizenDashboard() {
           </Link>
         </div>
 
-        {/* ── Bento-Style Stat Metric Cards ────────────────────────────── */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white rounded-2xl border border-[#D5D7D4] p-5 shadow-xs flex items-center justify-between">
-            <div>
-              <div className="text-[11px] uppercase font-bold text-[#8E9BAA]">Total Reported</div>
-              <div className="text-3xl font-black text-[#12345B] mt-1 font-display">{counts.total}</div>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-[#12345B]/10 text-[#12345B] flex items-center justify-center text-lg">
-              📋
-            </div>
+        {/* ── Complaint Filters ───────────────────────────────────────── */}
+        <div className="bg-white rounded-2xl border border-[#D5D7D4] p-4 mb-6 grid grid-cols-1 md:grid-cols-[190px_minmax(0,1fr)_220px] gap-3 shadow-xs">
+          <div>
+            <label htmlFor="complaint-status-filter" className="block text-[11px] font-bold text-[#8E9BAA] uppercase tracking-wider mb-1.5">
+              Status
+            </label>
+            <select
+              id="complaint-status-filter"
+              value={filter}
+              onChange={e => setFilter(e.target.value)}
+              className="w-full h-10 px-3 text-sm font-semibold rounded-lg border border-[#D5D7D4] bg-white text-[#12345B] outline-none cursor-pointer focus:border-[#12345B]"
+            >
+              {statusOptions.map(option => {
+                const count = option.value === 'all'
+                  ? complaints.length
+                  : complaints.filter(c => c.status.toLowerCase() === option.value).length;
+
+                return (
+                  <option key={option.value} value={option.value}>
+                    {option.label} ({count})
+                  </option>
+                );
+              })}
+            </select>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#D5D7D4] p-5 shadow-xs flex items-center justify-between">
-            <div>
-              <div className="text-[11px] uppercase font-bold text-[#8E9BAA]">In Progress / Active</div>
-              <div className="text-3xl font-black text-[#A2762D] mt-1 font-display">{counts.active}</div>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center text-lg">
-              ⏳
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-[#D5D7D4] p-5 shadow-xs flex items-center justify-between">
-            <div>
-              <div className="text-[11px] uppercase font-bold text-[#8E9BAA]">Awaiting My Verification</div>
-              <div className="text-3xl font-black text-emerald-700 mt-1 font-display">{counts.resolved}</div>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-700 flex items-center justify-center text-lg">
-              🔍
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-[#D5D7D4] p-5 shadow-xs flex items-center justify-between">
-            <div>
-              <div className="text-[11px] uppercase font-bold text-[#8E9BAA]">Closed & Verified</div>
-              <div className="text-3xl font-black text-[#66727A] mt-1 font-display">{counts.closed}</div>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-slate-500/10 text-slate-700 flex items-center justify-center text-lg">
-              ✓
-            </div>
-          </div>
-        </div>
-
-        {/* ── Search & Filter Bar ──────────────────────────────────────── */}
-        <div className="bg-white rounded-2xl border border-[#D5D7D4] p-3 mb-6 flex flex-col md:flex-row items-center justify-between gap-3 shadow-xs">
-          {/* Status Tabs */}
-          <div className="flex items-center gap-1 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
-            {['all', 'pending', 'assigned', 'in progress', 'resolved', 'closed', 'reopened'].map((t) => {
-              const isActive = filter === t;
-              const count = t === 'all'
-                ? complaints.length
-                : complaints.filter(c => c.status.toLowerCase() === t).length;
-
-              return (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => {
-                    setFilter(t);
-                    setCurrentPage(1);
-                  }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-                    isActive
-                      ? 'bg-[#12345B] text-white shadow-xs'
-                      : 'text-[#66727A] hover:bg-[#F6F5F1] hover:text-[#12345B]'
-                  }`}
-                >
-                  <span>{t}</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                    isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-[#8E9BAA]'
-                  }`}>
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Search, Sort and Controls */}
-          <div className="flex items-center gap-2.5 w-full md:w-auto">
-            <div className="relative flex-1 md:w-60">
-              <span className="absolute left-2.5 top-2 text-[#8E9BAA] text-xs">🔍</span>
+          <div>
+            <label htmlFor="complaint-search" className="block text-[11px] font-bold text-[#8E9BAA] uppercase tracking-wider mb-1.5">
+              Search
+            </label>
+            <div className="relative">
+              <span className="absolute left-3 top-2.5 text-[#8E9BAA] text-sm">🔍</span>
               <input
+                id="complaint-search"
                 type="text"
-                placeholder="Search ID, title, area..."
+                placeholder="Search complaint ID, title, or area..."
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="w-full pl-7 pr-3 py-1.5 text-xs rounded-lg border border-[#D5D7D4] focus:border-[#12345B] focus:ring-1 focus:ring-[#12345B] outline-none bg-white"
+                className="w-full h-10 pl-10 pr-10 text-sm rounded-lg border border-[#D5D7D4] focus:border-[#12345B] focus:ring-1 focus:ring-[#12345B] outline-none bg-white"
               />
               {searchTerm && (
                 <button
                   type="button"
+                  aria-label="Clear search"
                   onClick={() => setSearchTerm('')}
-                  className="absolute right-2.5 top-1.5 text-xs text-[#8E9BAA] hover:text-[#12345B]"
+                  className="absolute right-3 top-2.5 text-sm text-[#8E9BAA] hover:text-[#12345B]"
                 >
                   ✕
                 </button>
               )}
             </div>
+          </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <label className="text-[11px] font-bold text-[#8E9BAA] uppercase tracking-wider hidden sm:inline">
-                Sort:
-              </label>
-              <select
-                value={sortBy}
-                onChange={e => setSortBy(e.target.value as 'newest' | 'oldest' | 'priority')}
-                className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[#D5D7D4] bg-white text-[#12345B] outline-none cursor-pointer focus:border-[#12345B]"
-              >
-                <option value="newest">📅 Newest First</option>
-                <option value="oldest">⌛ Oldest First</option>
-                <option value="priority">⚡ High Priority First</option>
-              </select>
-            </div>
+          <div>
+            <label htmlFor="complaint-sort" className="block text-[11px] font-bold text-[#8E9BAA] uppercase tracking-wider mb-1.5">
+              Sort by
+            </label>
+            <select
+              id="complaint-sort"
+              value={sortBy}
+              onChange={e => setSortBy(e.target.value as 'newest' | 'oldest' | 'priority')}
+              className="w-full h-10 px-3 text-sm font-semibold rounded-lg border border-[#D5D7D4] bg-white text-[#12345B] outline-none cursor-pointer focus:border-[#12345B]"
+            >
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="priority">High priority first</option>
+            </select>
           </div>
         </div>
 
@@ -326,23 +282,25 @@ export function CitizenDashboard() {
               </span>
               {totalPages > 1 && (
                 <nav aria-label="Complaint list pagination" className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
-                    disabled={currentPage === 1}
-                    className="btn btn-outline btn-sm text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Previous
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
+                      disabled={currentPage === 1}
+                      className="btn btn-outline btn-sm text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))}
+                      disabled={currentPage === totalPages}
+                      className="btn btn-outline btn-sm text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Next
+                    </button>
+                  </div>
                   <span>Page {currentPage} of {totalPages}</span>
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))}
-                    disabled={currentPage === totalPages}
-                    className="btn btn-outline btn-sm text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Next
-                  </button>
                 </nav>
               )}
             </div>
