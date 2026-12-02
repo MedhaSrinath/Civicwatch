@@ -9,6 +9,7 @@ import { RegisterPage } from './screens/RegisterPage';
 
 // Placeholder dashboards until implemented in subsequent steps
 import { CitizenDashboard } from './screens/citizen/CitizenDashboard';
+import { CitizenMapPage } from './screens/citizen/CitizenMapPage';
 import { ReportIssuePage } from './screens/citizen/ReportIssuePage';
 import { ComplaintDetailPage } from './screens/citizen/ComplaintDetailPage';
 import { OfficerDashboard } from './screens/officer/OfficerDashboard';
@@ -29,6 +30,11 @@ export default function App() {
           <Route path="/dashboard" element={
             <ProtectedRoute allowedRoles={['citizen']}>
               <CitizenDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/map" element={
+            <ProtectedRoute allowedRoles={['citizen']}>
+              <CitizenMapPage />
             </ProtectedRoute>
           } />
           <Route path="/report" element={

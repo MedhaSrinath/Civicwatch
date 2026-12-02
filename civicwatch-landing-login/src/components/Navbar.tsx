@@ -49,6 +49,19 @@ export function Navbar() {
               >
                 Dashboard
               </Link>
+              {user.role === 'citizen' && (
+                <Link
+                  to="/map"
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold tracking-wide transition-colors ${
+                    location.pathname === '/map'
+                      ? 'bg-[#12345B] text-white'
+                      : 'text-[#66727A] hover:text-[#12345B] hover:bg-slate-100'
+                  }`}
+                  style={{ textDecoration: 'none' }}
+                >
+                  Map
+                </Link>
+              )}
             </nav>
           )}
         </div>
