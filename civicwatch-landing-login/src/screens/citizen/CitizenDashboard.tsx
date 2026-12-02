@@ -65,12 +65,10 @@ export function CitizenDashboard() {
       return 0;
     });
 
-  // Reset to page 1 whenever search, filter, or sort changes
   useEffect(() => {
     setCurrentPage(1);
   }, [filter, searchTerm, sortBy]);
 
-  // 5 items per page calculation
   const totalPages = Math.ceil(filteredComplaints.length / ITEMS_PER_PAGE) || 1;
   const paginatedComplaints = filteredComplaints.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
@@ -189,7 +187,10 @@ export function CitizenDashboard() {
                 <button
                   key={t}
                   type="button"
-                  onClick={() => setFilter(t)}
+                  onClick={() => {
+                    setFilter(t);
+                    setCurrentPage(1);
+                  }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                     isActive
                       ? 'bg-[#12345B] text-white shadow-xs'
@@ -209,7 +210,6 @@ export function CitizenDashboard() {
 
           {/* Search, Sort and Controls */}
           <div className="flex items-center gap-2.5 w-full md:w-auto">
-            {/* Quick Search Input */}
             <div className="relative flex-1 md:w-60">
               <span className="absolute left-2.5 top-2 text-[#8E9BAA] text-xs">🔍</span>
               <input
@@ -230,7 +230,6 @@ export function CitizenDashboard() {
               )}
             </div>
 
-            {/* Sort Dropdown */}
             <div className="flex items-center gap-1.5 shrink-0">
               <label className="text-[11px] font-bold text-[#8E9BAA] uppercase tracking-wider hidden sm:inline">
                 Sort:
@@ -272,111 +271,94 @@ export function CitizenDashboard() {
             )}
           </div>
         ) : (
-          <div className="space-y-4">
-            {paginatedComplaints.map(complaint => (
-              <div
-                key={complaint._id}
-                onClick={() => navigate(`/complaint/${complaint._id}`)}
-                className="bg-white rounded-2xl border border-[#D5D7D4] p-6 hover:border-[#12345B] hover:shadow-md transition-all cursor-pointer group"
-              >
-                {/* Header Row */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="complaint-id text-xs font-bold">{complaint.complaintId}</span>
-                    <span className={`badge ${getStatusBadgeClass(complaint.status)} text-[10px]`}>
-                      {complaint.status}
-                    </span>
-                    <span className={`badge ${getPriorityBadgeClass(complaint.priority)} text-[10px]`}>
-                      {complaint.priority}
-                    </span>
-                    {complaint.status === 'Resolved' && (
-                      <span className="badge badge-resolved text-[10px] animate-pulse">
-                        Action Required: Verify Resolution
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {paginatedComplaints.map(complaint => (
+                <div
+                  key={complaint._id}
+                  onClick={() => navigate(`/complaint/${complaint._id}`)}
+                  className="bg-white rounded-2xl border border-[#D5D7D4] p-5 hover:border-[#12345B] hover:shadow-md transition-all cursor-pointer group flex flex-col"
+                >
+                  {/* Header Row */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="complaint-id text-xs font-bold">{complaint.complaintId}</span>
+                      <span className={`badge ${getStatusBadgeClass(complaint.status)} text-[10px]`}>
+                        {complaint.status}
                       </span>
-                    )}
+                      <span className={`badge ${getPriorityBadgeClass(complaint.priority)} text-[10px]`}>
+                        {complaint.priority}
+                      </span>
+                      {complaint.status === 'Resolved' && (
+                        <span className="badge badge-resolved text-[10px] animate-pulse">
+                          Action Required: Verify Resolution
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-[#8E9BAA] font-mono">
+                      Reported {new Date(complaint.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </div>
                   </div>
-                  <div className="text-[11px] text-[#8E9BAA] font-mono">
-                    Reported {new Date(complaint.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+
+                  <h3 className="text-lg font-bold text-[#12345B] group-hover:text-[#C47A32] transition-colors mb-2">
+                    {complaint.title}
+                  </h3>
+
+                  <p className="text-xs text-[#66727A] line-clamp-2 leading-relaxed mb-4">
+                    {complaint.description}
+                  </p>
+
+                  <div className="p-3 rounded-xl bg-[#F6F5F1] border-l-4 border-[#12345B] text-xs flex items-start gap-2 mb-4">
+                    <span className="font-bold text-[#12345B] shrink-0 text-[11px] uppercase tracking-wide">
+                      Status Reason:
+                    </span>
+                    <span className="text-[#17212B]">{complaint.statusExplanation}</span>
+                  </div>
+
+                  <div className="mt-auto flex flex-wrap items-center justify-between pt-3 border-t border-[#E7E6E1] text-xs text-[#66727A] gap-2">
+                    <div className="flex flex-col gap-1 text-[11px]">
+                      <span>📍 {complaint.location}</span>
+                      <span>📂 {typeof complaint.category === 'object' ? complaint.category.name : 'General'}</span>
+                      {complaint.assignedOfficer && (
+                        <span>👨‍💼 Officer {complaint.assignedOfficer.name}</span>
+                      )}
+                    </div>
+                    <span className="text-xs font-bold text-[#12345B] group-hover:text-[#C47A32] flex items-center gap-1 transition-colors">
+                      View details →
+                    </span>
                   </div>
                 </div>
+              ))}
+            </div>
 
-                {/* Title */}
-                <h3 className="text-lg font-bold text-[#12345B] group-hover:text-[#C47A32] transition-colors mb-2">
-                  {complaint.title}
-                </h3>
-
-                <p className="text-xs text-[#66727A] line-clamp-2 leading-relaxed mb-4">
-                  {complaint.description}
-                </p>
-
-                {/* USP Callout: Status Explanation */}
-                <div className="p-3 rounded-xl bg-[#F6F5F1] border-l-4 border-[#12345B] text-xs flex items-start gap-2 mb-4">
-                  <span className="font-bold text-[#12345B] shrink-0 text-[11px] uppercase tracking-wide">
-                    Status Reason:
-                  </span>
-                  <span className="text-[#17212B]">{complaint.statusExplanation}</span>
-                </div>
-
-                {/* Footer Metadata */}
-                <div className="flex flex-wrap items-center justify-between pt-3 border-t border-[#E7E6E1] text-xs text-[#66727A] gap-2">
-                  <div className="flex items-center gap-4 text-[11px]">
-                    <span>📍 {complaint.location}</span>
-                    <span>📂 {typeof complaint.category === 'object' ? complaint.category.name : 'General'}</span>
-                    {complaint.assignedOfficer && (
-                      <span>👨‍💼 Officer {complaint.assignedOfficer.name}</span>
-                    )}
-                  </div>
-                  <span className="text-xs font-bold text-[#12345B] group-hover:text-[#C47A32] flex items-center gap-1 transition-colors">
-                    View Full Evidence & Timeline →
-                  </span>
-                </div>
-              </div>
-            ))}
-
-            {/* ── 5 Per Page Clean Pagination Bar ── */}
-            {totalPages > 1 && (
-              <div className="bg-white rounded-2xl border border-[#D5D7D4] p-3.5 flex items-center justify-between flex-wrap gap-2 text-xs">
-                <span className="text-[#66727A] font-medium text-[11px]">
-                  Showing <strong className="text-[#12345B]">{(currentPage - 1) * ITEMS_PER_PAGE + 1}</strong> to <strong className="text-[#12345B]">{Math.min(currentPage * ITEMS_PER_PAGE, filteredComplaints.length)}</strong> of <strong className="text-[#12345B]">{filteredComplaints.length}</strong> complaints
-                </span>
-
-                <div className="flex items-center gap-1.5">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-5 text-xs text-[#66727A]">
+              <span>
+                Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}–
+                {Math.min(currentPage * ITEMS_PER_PAGE, filteredComplaints.length)} of {filteredComplaints.length} complaints
+              </span>
+              {totalPages > 1 && (
+                <nav aria-label="Complaint list pagination" className="flex items-center gap-3">
                   <button
                     type="button"
+                    onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
                     disabled={currentPage === 1}
-                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                    className="px-3 py-1.5 rounded-lg border border-[#D5D7D4] font-semibold text-[#12345B] hover:bg-[#F6F5F1] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                    className="btn btn-outline btn-sm text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    ← Previous
+                    Previous
                   </button>
-
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
-                    <button
-                      key={pageNum}
-                      type="button"
-                      onClick={() => setCurrentPage(pageNum)}
-                      className={`w-8 h-8 rounded-lg font-bold text-xs transition-colors cursor-pointer ${
-                        currentPage === pageNum
-                          ? 'bg-[#12345B] text-white'
-                          : 'border border-[#D5D7D4] text-[#66727A] hover:bg-[#F6F5F1]'
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  ))}
-
+                  <span>Page {currentPage} of {totalPages}</span>
                   <button
                     type="button"
+                    onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))}
                     disabled={currentPage === totalPages}
-                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                    className="px-3 py-1.5 rounded-lg border border-[#D5D7D4] font-semibold text-[#12345B] hover:bg-[#F6F5F1] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                    className="btn btn-outline btn-sm text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Next →
+                    Next
                   </button>
-                </div>
-              </div>
-            )}
-          </div>
+                </nav>
+              )}
+            </div>
+          </>
         )}
 
         {/* ── City-Wide Civic Issues Map ────────────────────────────── */}

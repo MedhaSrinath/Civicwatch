@@ -49,20 +49,6 @@ export function Navbar() {
               >
                 Dashboard
               </Link>
-
-              {user.role === 'citizen' && (
-                <Link
-                  to="/report"
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold tracking-wide transition-colors ${
-                    location.pathname === '/report'
-                      ? 'bg-[#C47A32] text-white'
-                      : 'text-[#C47A32] hover:bg-[#C47A32]/10'
-                  }`}
-                  style={{ textDecoration: 'none' }}
-                >
-                  + Report Issue
-                </Link>
-              )}
             </nav>
           )}
         </div>
