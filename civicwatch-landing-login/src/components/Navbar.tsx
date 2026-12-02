@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { CivicLogo } from './CivicLogo';
@@ -6,6 +7,28 @@ export function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !accountMenuRef.current?.contains(event.target)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAccountMenuOpen(false);
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [accountMenuOpen]);
 
   const handleLogout = () => {
     logout();
@@ -68,23 +91,37 @@ export function Navbar() {
 
         <div className="flex items-center gap-4">
           {user ? (
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2.5">
+            <div className="relative" ref={accountMenuRef}>
+              <button
+                type="button"
+                onClick={() => setAccountMenuOpen(open => !open)}
+                aria-label={`Account options for ${user.name}`}
+                aria-expanded={accountMenuOpen}
+                aria-controls="account-menu"
+                className="flex items-center gap-2.5 rounded-lg bg-transparent text-left cursor-pointer"
+              >
                 <div className="w-8 h-8 rounded-full bg-[#12345B] text-white text-xs font-bold flex items-center justify-center font-display shadow-sm">
                   {getInitials(user.name)}
                 </div>
                 <div className="hidden sm:block text-right">
                   <div className="text-xs font-bold text-[#12345B] leading-tight">{user.name}</div>
                 </div>
-              </div>
-
-              <button
-                onClick={handleLogout}
-                className="btn btn-secondary btn-sm text-xs font-semibold hover:border-red-400 hover:text-red-700 transition-colors"
-                title="Sign out of your account"
-              >
-                Sign Out
+                <span aria-hidden="true" className="text-xs text-[#66727A]">⌄</span>
               </button>
+              {accountMenuOpen && (
+                <div
+                  id="account-menu"
+                  className="absolute right-0 top-full mt-2 min-w-36 rounded-xl border border-[#D5D7D4] bg-white p-1.5 shadow-lg"
+                >
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-[#66727A] hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex items-center gap-2">
