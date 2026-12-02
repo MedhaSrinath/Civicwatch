@@ -12,6 +12,9 @@ export function CitizenDashboard() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'priority'>('newest');
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 5;
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -40,13 +43,39 @@ export function CitizenDashboard() {
     }
   };
 
-  const filteredComplaints = complaints.filter(c => {
-    const matchesFilter = filter === 'all' || c.status.toLowerCase() === filter.toLowerCase();
-    const matchesSearch = c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          c.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          c.complaintId.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesFilter && matchesSearch;
-  });
+  const filteredComplaints = complaints
+    .filter(c => {
+      const matchesFilter = filter === 'all' || c.status.toLowerCase() === filter.toLowerCase();
+      const matchesSearch = c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            c.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            c.complaintId.toLowerCase().includes(searchTerm.toLowerCase());
+      return matchesFilter && matchesSearch;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'newest') {
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      }
+      if (sortBy === 'oldest') {
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      }
+      if (sortBy === 'priority') {
+        const priorityOrder: Record<string, number> = { High: 3, Medium: 2, Low: 1 };
+        return (priorityOrder[b.priority] || 0) - (priorityOrder[a.priority] || 0);
+      }
+      return 0;
+    });
+
+  // Reset to page 1 whenever search, filter, or sort changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filter, searchTerm, sortBy]);
+
+  // 5 items per page calculation
+  const totalPages = Math.ceil(filteredComplaints.length / ITEMS_PER_PAGE) || 1;
+  const paginatedComplaints = filteredComplaints.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   const getStatusBadgeClass = (status: string) => {
     switch (status) {
@@ -178,15 +207,44 @@ export function CitizenDashboard() {
             })}
           </div>
 
-          {/* Quick Search Input */}
-          <div className="w-full md:w-64">
-            <input
-              type="text"
-              placeholder="Search by ID, keyword, or landmark..."
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#D5D7D4] focus:border-[#12345B] outline-none"
-            />
+          {/* Search, Sort and Controls */}
+          <div className="flex items-center gap-2.5 w-full md:w-auto">
+            {/* Quick Search Input */}
+            <div className="relative flex-1 md:w-60">
+              <span className="absolute left-2.5 top-2 text-[#8E9BAA] text-xs">🔍</span>
+              <input
+                type="text"
+                placeholder="Search ID, title, area..."
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                className="w-full pl-7 pr-3 py-1.5 text-xs rounded-lg border border-[#D5D7D4] focus:border-[#12345B] focus:ring-1 focus:ring-[#12345B] outline-none bg-white"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="absolute right-2.5 top-1.5 text-xs text-[#8E9BAA] hover:text-[#12345B]"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* Sort Dropdown */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <label className="text-[11px] font-bold text-[#8E9BAA] uppercase tracking-wider hidden sm:inline">
+                Sort:
+              </label>
+              <select
+                value={sortBy}
+                onChange={e => setSortBy(e.target.value as 'newest' | 'oldest' | 'priority')}
+                className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[#D5D7D4] bg-white text-[#12345B] outline-none cursor-pointer focus:border-[#12345B]"
+              >
+                <option value="newest">📅 Newest First</option>
+                <option value="oldest">⌛ Oldest First</option>
+                <option value="priority">⚡ High Priority First</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -215,7 +273,7 @@ export function CitizenDashboard() {
           </div>
         ) : (
           <div className="space-y-4">
-            {filteredComplaints.map(complaint => (
+            {paginatedComplaints.map(complaint => (
               <div
                 key={complaint._id}
                 onClick={() => navigate(`/complaint/${complaint._id}`)}
@@ -274,6 +332,50 @@ export function CitizenDashboard() {
                 </div>
               </div>
             ))}
+
+            {/* ── 5 Per Page Clean Pagination Bar ── */}
+            {totalPages > 1 && (
+              <div className="bg-white rounded-2xl border border-[#D5D7D4] p-3.5 flex items-center justify-between flex-wrap gap-2 text-xs">
+                <span className="text-[#66727A] font-medium text-[11px]">
+                  Showing <strong className="text-[#12345B]">{(currentPage - 1) * ITEMS_PER_PAGE + 1}</strong> to <strong className="text-[#12345B]">{Math.min(currentPage * ITEMS_PER_PAGE, filteredComplaints.length)}</strong> of <strong className="text-[#12345B]">{filteredComplaints.length}</strong> complaints
+                </span>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={currentPage === 1}
+                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                    className="px-3 py-1.5 rounded-lg border border-[#D5D7D4] font-semibold text-[#12345B] hover:bg-[#F6F5F1] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  >
+                    ← Previous
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
+                    <button
+                      key={pageNum}
+                      type="button"
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`w-8 h-8 rounded-lg font-bold text-xs transition-colors cursor-pointer ${
+                        currentPage === pageNum
+                          ? 'bg-[#12345B] text-white'
+                          : 'border border-[#D5D7D4] text-[#66727A] hover:bg-[#F6F5F1]'
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  ))}
+
+                  <button
+                    type="button"
+                    disabled={currentPage === totalPages}
+                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                    className="px-3 py-1.5 rounded-lg border border-[#D5D7D4] font-semibold text-[#12345B] hover:bg-[#F6F5F1] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                  >
+                    Next →
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

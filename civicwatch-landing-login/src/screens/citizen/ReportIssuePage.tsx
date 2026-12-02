@@ -92,7 +92,9 @@ export function ReportIssuePage() {
     'Streetlights': '💡',
     'Drainage': '🌊',
     'Water Leakage': '💧',
-    'Damaged Roads': '🚧'
+    'Damaged Roads': '🚧',
+    'Other Civic Issues': '📋',
+    'Other': '📋'
   };
 
   return (
