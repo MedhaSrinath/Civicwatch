@@ -26,9 +26,6 @@ export function ReportIssuePage() {
     try {
       const res = await API.get('/categories');
       setCategories(res.data);
-      if (res.data.length > 0) {
-        setCategory(res.data[0]._id);
-      }
     } catch (err) {
       toast.error('Failed to load categories');
     }
