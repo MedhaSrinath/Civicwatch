@@ -75,11 +75,6 @@ export function Navbar() {
                 </div>
                 <div className="hidden sm:block text-right">
                   <div className="text-xs font-bold text-[#12345B] leading-tight">{user.name}</div>
-                  <div className="text-[10px] uppercase font-mono tracking-wider text-[#8E9BAA]">
-                    <span className={`badge ${user.role === 'admin' ? 'badge-inprogress' : user.role === 'officer' ? 'badge-assigned' : 'badge-reported'} text-[9px] py-0 px-1.5`}>
-                      {user.role}
-                    </span>
-                  </div>
                 </div>
               </div>
 
