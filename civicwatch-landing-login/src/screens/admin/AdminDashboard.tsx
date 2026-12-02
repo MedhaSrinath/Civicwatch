@@ -15,6 +15,13 @@ export function AdminDashboard() {
   const [loadingComplaints, setLoadingComplaints] = useState(false);
   const [statusFilter, setStatusFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
+  const [currentComplaintPage, setCurrentComplaintPage] = useState(1);
+  const complaintsPerPage = 4;
+  const totalComplaintPages = Math.ceil(complaints.length / complaintsPerPage);
+  const paginatedComplaints = complaints.slice(
+    (currentComplaintPage - 1) * complaintsPerPage,
+    currentComplaintPage * complaintsPerPage
+  );
 
   // Map state
   const [mapComplaints, setMapComplaints] = useState<Complaint[]>([]);
@@ -333,7 +340,13 @@ export function AdminDashboard() {
               </div>
 
               <div className="self-end">
-                <button className="btn btn-secondary btn-sm" onClick={fetchComplaints}>
+                <button
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setCurrentComplaintPage(1);
+                    fetchComplaints();
+                  }}
+                >
                   Apply Filters
                 </button>
               </div>
@@ -347,85 +360,89 @@ export function AdminDashboard() {
                 <div className="text-base font-semibold" style={{ color: 'var(--navy)' }}>No complaints found</div>
               </div>
             ) : (
-              <div className="card overflow-x-auto">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Title & Location</th>
-                      <th>Citizen</th>
-                      <th>Category</th>
-                      <th>Priority</th>
-                      <th>Status</th>
-                      <th>Assigned To</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {complaints.map(c => (
-                      <tr key={c._id}>
-                        <td>
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 auto-rows-fr gap-4">
+                  {paginatedComplaints.map(c => (
+                    <div
+                      key={c._id}
+                      className="bg-white rounded-2xl border border-[#D5D7D4] p-5 hover:border-[#12345B] hover:shadow-md shadow-xs transition-all flex flex-col h-full"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="complaint-id">{c.complaintId}</span>
-                        </td>
-                        <td>
-                          <div className="font-semibold text-xs" style={{ color: 'var(--navy)' }}>{c.title}</div>
-                          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>📍 {c.location}</div>
-                        </td>
-                        <td>
-                          <div className="text-xs">{c.citizen?.name}</div>
-                          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>{c.citizen?.email}</div>
-                        </td>
-                        <td>
-                          <span className="text-xs">
-                            {typeof c.category === 'object' ? c.category.name : 'General'}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`badge ${getPriorityBadgeClass(c.priority)}`}>
-                            {c.priority}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`badge ${getStatusBadgeClass(c.status)}`}>
-                            {c.status}
-                          </span>
-                        </td>
-                        <td>
-                          {c.assignedOfficer ? (
-                            <div>
-                              <div className="text-xs font-semibold">{c.assignedOfficer.name}</div>
-                              <div className="text-xs" style={{ color: 'var(--text-muted)' }}>{c.department?.name}</div>
-                            </div>
-                          ) : (
-                            <span className="text-xs italic" style={{ color: 'var(--amber)' }}>Unassigned</span>
-                          )}
-                        </td>
-                        <td>
-                          <div className="flex items-center gap-2">
-                            <button
-                              className="btn btn-secondary btn-sm"
-                              onClick={() => navigate(`/complaint/${c._id}`)}
-                            >
-                              View
-                            </button>
-                            <button
-                              className="btn btn-primary btn-sm"
-                              onClick={() => {
-                                setAssignModalComplaint(c);
-                                setSelectedDept(c.department ? (typeof c.department === 'object' ? c.department._id : c.department) : '');
-                                setSelectedOfficer(c.assignedOfficer ? (typeof c.assignedOfficer === 'object' ? c.assignedOfficer._id : c.assignedOfficer) : '');
-                                setSelectedPriority(c.priority || 'Medium');
-                              }}
-                            >
-                              Assign
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                          <span className={`badge ${getStatusBadgeClass(c.status)}`}>{c.status}</span>
+                          <span className={`badge ${getPriorityBadgeClass(c.priority)}`}>{c.priority}</span>
+                        </div>
+                        <div className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                          {new Date(c.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        </div>
+                      </div>
+
+                      <h3 className="text-lg font-bold text-[#12345B] mb-2">{c.title}</h3>
+                      <p className="text-xs line-clamp-2 mb-3" style={{ color: 'var(--text-secondary)' }}>{c.description}</p>
+
+                      <div className="flex flex-col gap-1 text-xs mb-4" style={{ color: 'var(--text-muted)' }}>
+                        <span>📍 {c.location}</span>
+                        <span>📂 {typeof c.category === 'object' ? c.category.name : 'General'}</span>
+                        <span>👤 {c.citizen?.name}{c.citizen?.email ? ` (${c.citizen.email})` : ''}</span>
+                        {c.assignedOfficer ? (
+                          <span>🧑‍💼 {c.assignedOfficer.name}{c.department?.name ? ` · ${c.department.name}` : ''}</span>
+                        ) : (
+                          <span className="italic" style={{ color: 'var(--amber)' }}>Unassigned</span>
+                        )}
+                      </div>
+
+                      <div className="mt-auto flex items-center gap-2 pt-3 border-t" style={{ borderColor: 'var(--border-light)' }}>
+                        <button
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => navigate(`/complaint/${c._id}`)}
+                        >
+                          View
+                        </button>
+                        <button
+                          className="btn btn-primary btn-sm"
+                          onClick={() => {
+                            setAssignModalComplaint(c);
+                            setSelectedDept(c.department ? (typeof c.department === 'object' ? c.department._id : c.department) : '');
+                            setSelectedOfficer(c.assignedOfficer ? (typeof c.assignedOfficer === 'object' ? c.assignedOfficer._id : c.assignedOfficer) : '');
+                            setSelectedPriority(c.priority || 'Medium');
+                          }}
+                        >
+                          Assign
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-5 text-xs" style={{ color: 'var(--text-muted)' }}>
+                  <span>
+                    Showing {(currentComplaintPage - 1) * complaintsPerPage + 1}–
+                    {Math.min(currentComplaintPage * complaintsPerPage, complaints.length)} of {complaints.length} complaints
+                  </span>
+                  {totalComplaintPages > 1 && (
+                    <nav aria-label="All complaint pagination" className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setCurrentComplaintPage(page => Math.max(1, page - 1))}
+                        disabled={currentComplaintPage === 1}
+                        className="btn btn-secondary btn-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        Previous
+                      </button>
+                      <span>Page {currentComplaintPage} of {totalComplaintPages}</span>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentComplaintPage(page => Math.min(totalComplaintPages, page + 1))}
+                        disabled={currentComplaintPage === totalComplaintPages}
+                        className="btn btn-secondary btn-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        Next
+                      </button>
+                    </nav>
+                  )}
+                </div>
+              </>
             )}
           </div>
         )}
@@ -495,38 +512,6 @@ export function AdminDashboard() {
               <div className="text-center py-12" style={{ color: 'var(--text-muted)' }}>Loading analytics...</div>
             ) : (
               <div className="space-y-6">
-                {/* Stat cards */}
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
-                  <div className="stat-card">
-                    <div className="text-xs uppercase font-semibold" style={{ color: 'var(--text-muted)' }}>Total</div>
-                    <div className="text-2xl font-bold mt-1" style={{ color: 'var(--navy)' }}>{stats.total}</div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="text-xs uppercase font-semibold" style={{ color: 'var(--text-muted)' }}>Pending</div>
-                    <div className="text-2xl font-bold mt-1" style={{ color: 'var(--navy)' }}>{stats.pending}</div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="text-xs uppercase font-semibold" style={{ color: 'var(--text-muted)' }}>Assigned</div>
-                    <div className="text-2xl font-bold mt-1" style={{ color: 'var(--navy)' }}>{stats.assigned}</div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="text-xs uppercase font-semibold" style={{ color: 'var(--text-muted)' }}>In Progress</div>
-                    <div className="text-2xl font-bold mt-1" style={{ color: 'var(--amber)' }}>{stats.inProgress}</div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="text-xs uppercase font-semibold" style={{ color: 'var(--text-muted)' }}>Resolved</div>
-                    <div className="text-2xl font-bold mt-1" style={{ color: 'var(--green)' }}>{stats.resolved}</div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="text-xs uppercase font-semibold" style={{ color: 'var(--text-muted)' }}>Closed</div>
-                    <div className="text-2xl font-bold mt-1" style={{ color: 'var(--text-secondary)' }}>{stats.closed}</div>
-                  </div>
-                  <div className="stat-card">
-                    <div className="text-xs uppercase font-semibold" style={{ color: 'var(--text-muted)' }}>Reopened</div>
-                    <div className="text-2xl font-bold mt-1" style={{ color: 'var(--red)' }}>{stats.reopened}</div>
-                  </div>
-                </div>
-
                 {/* Department performance table */}
                 <div className="card p-6">
                   <h2 className="text-base font-bold mb-4" style={{ color: 'var(--navy)' }}>

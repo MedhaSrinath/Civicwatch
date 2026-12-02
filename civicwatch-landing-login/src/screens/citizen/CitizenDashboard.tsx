@@ -12,6 +12,7 @@ export function CitizenDashboard() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -47,6 +48,12 @@ export function CitizenDashboard() {
                           c.complaintId.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesFilter && matchesSearch;
   });
+  const complaintsPerPage = 4;
+  const totalPages = Math.ceil(filteredComplaints.length / complaintsPerPage);
+  const paginatedComplaints = filteredComplaints.slice(
+    (currentPage - 1) * complaintsPerPage,
+    currentPage * complaintsPerPage
+  );
 
   const getStatusBadgeClass = (status: string) => {
     switch (status) {
@@ -160,7 +167,10 @@ export function CitizenDashboard() {
                 <button
                   key={t}
                   type="button"
-                  onClick={() => setFilter(t)}
+                  onClick={() => {
+                    setFilter(t);
+                    setCurrentPage(1);
+                  }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                     isActive
                       ? 'bg-[#12345B] text-white shadow-xs'
@@ -184,7 +194,10 @@ export function CitizenDashboard() {
               type="text"
               placeholder="Search by ID, keyword, or landmark..."
               value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
+              onChange={e => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#D5D7D4] focus:border-[#12345B] outline-none"
             />
           </div>
@@ -214,67 +227,84 @@ export function CitizenDashboard() {
             )}
           </div>
         ) : (
-          <div className="space-y-4">
-            {filteredComplaints.map(complaint => (
-              <div
-                key={complaint._id}
-                onClick={() => navigate(`/complaint/${complaint._id}`)}
-                className="bg-white rounded-2xl border border-[#D5D7D4] p-6 hover:border-[#12345B] hover:shadow-md transition-all cursor-pointer group"
-              >
-                {/* Header Row */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="complaint-id text-xs font-bold">{complaint.complaintId}</span>
-                    <span className={`badge ${getStatusBadgeClass(complaint.status)} text-[10px]`}>
-                      {complaint.status}
-                    </span>
-                    <span className={`badge ${getPriorityBadgeClass(complaint.priority)} text-[10px]`}>
-                      {complaint.priority}
-                    </span>
-                    {complaint.status === 'Resolved' && (
-                      <span className="badge badge-resolved text-[10px] animate-pulse">
-                        Action Required: Verify Resolution
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {paginatedComplaints.map(complaint => (
+                <div
+                  key={complaint._id}
+                  onClick={() => navigate(`/complaint/${complaint._id}`)}
+                  className="bg-white rounded-2xl border border-[#D5D7D4] p-5 hover:border-[#12345B] hover:shadow-md transition-all cursor-pointer group flex flex-col"
+                >
+                  {/* Header Row */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="complaint-id text-xs font-bold">{complaint.complaintId}</span>
+                      <span className={`badge ${getStatusBadgeClass(complaint.status)} text-[10px]`}>
+                        {complaint.status}
                       </span>
-                    )}
+                      <span className={`badge ${getPriorityBadgeClass(complaint.priority)} text-[10px]`}>
+                        {complaint.priority}
+                      </span>
+                      {complaint.status === 'Resolved' && (
+                        <span className="badge badge-resolved text-[10px] animate-pulse">
+                          Action Required: Verify Resolution
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-[#8E9BAA] font-mono">
+                      Reported {new Date(complaint.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </div>
                   </div>
-                  <div className="text-[11px] text-[#8E9BAA] font-mono">
-                    Reported {new Date(complaint.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+
+                  <h3 className="text-lg font-bold text-[#12345B] group-hover:text-[#C47A32] transition-colors mb-2">
+                    {complaint.title}
+                  </h3>
+
+                  <p className="text-xs text-[#66727A] line-clamp-2 leading-relaxed mb-4">
+                    {complaint.description}
+                  </p>
+
+                  <div className="mt-auto flex flex-wrap items-center justify-between pt-3 border-t border-[#E7E6E1] text-xs text-[#66727A] gap-2">
+                    <div className="flex flex-col gap-1 text-[11px]">
+                      <span>📍 {complaint.location}</span>
+                      <span>📂 {typeof complaint.category === 'object' ? complaint.category.name : 'General'}</span>
+                    </div>
+                    <span className="text-xs font-bold text-[#12345B] group-hover:text-[#C47A32] flex items-center gap-1 transition-colors">
+                      View details →
+                    </span>
                   </div>
                 </div>
+              ))}
+            </div>
 
-                {/* Title */}
-                <h3 className="text-lg font-bold text-[#12345B] group-hover:text-[#C47A32] transition-colors mb-2">
-                  {complaint.title}
-                </h3>
-
-                <p className="text-xs text-[#66727A] line-clamp-2 leading-relaxed mb-4">
-                  {complaint.description}
-                </p>
-
-                {/* USP Callout: Status Explanation */}
-                <div className="p-3 rounded-xl bg-[#F6F5F1] border-l-4 border-[#12345B] text-xs flex items-start gap-2 mb-4">
-                  <span className="font-bold text-[#12345B] shrink-0 text-[11px] uppercase tracking-wide">
-                    Status Reason:
-                  </span>
-                  <span className="text-[#17212B]">{complaint.statusExplanation}</span>
-                </div>
-
-                {/* Footer Metadata */}
-                <div className="flex flex-wrap items-center justify-between pt-3 border-t border-[#E7E6E1] text-xs text-[#66727A] gap-2">
-                  <div className="flex items-center gap-4 text-[11px]">
-                    <span>📍 {complaint.location}</span>
-                    <span>📂 {typeof complaint.category === 'object' ? complaint.category.name : 'General'}</span>
-                    {complaint.assignedOfficer && (
-                      <span>👨‍💼 Officer {complaint.assignedOfficer.name}</span>
-                    )}
-                  </div>
-                  <span className="text-xs font-bold text-[#12345B] group-hover:text-[#C47A32] flex items-center gap-1 transition-colors">
-                    View Full Evidence & Timeline →
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-5 text-xs text-[#66727A]">
+              <span>
+                Showing {(currentPage - 1) * complaintsPerPage + 1}–
+                {Math.min(currentPage * complaintsPerPage, filteredComplaints.length)} of {filteredComplaints.length} complaints
+              </span>
+              {totalPages > 1 && (
+                <nav aria-label="Complaint list pagination" className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
+                    disabled={currentPage === 1}
+                    className="btn btn-outline btn-sm text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Previous
+                  </button>
+                  <span>Page {currentPage} of {totalPages}</span>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))}
+                    disabled={currentPage === totalPages}
+                    className="btn btn-outline btn-sm text-xs rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Next
+                  </button>
+                </nav>
+              )}
+            </div>
+          </>
         )}
 
         {/* ── City-Wide Civic Issues Map ────────────────────────────── */}

@@ -52,7 +52,6 @@ export function LandingPage() {
               <a href="#bento-overview" className="hover:text-[#12345B] transition-colors">Overview</a>
               <a href="#how-it-works" className="hover:text-[#12345B] transition-colors">How It Works</a>
               <a href="#categories" className="hover:text-[#12345B] transition-colors">Categories</a>
-              <a href="#live-ledger" className="hover:text-[#12345B] transition-colors">Resolved Ledger</a>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -69,11 +68,8 @@ export function LandingPage() {
       {/* ── BENTO GRID HERO ─────────────────────────────────────────── */}
       <section id="bento-overview" className="pt-10 pb-16 px-6 max-w-7xl mx-auto">
         <div className="mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold bg-[#12345B]/10 text-[#12345B] border border-[#12345B]/20 mb-3">
-            <span>🏛️</span> CS3301 Full Stack Civic Platform · Phase 2 Edition
-          </div>
           <h1 className="text-4xl sm:text-5xl font-black text-[#12345B] tracking-tight leading-none font-display">
-            The Transparent Civic Operating System.
+            The Transparent Civic Operating System
           </h1>
           <p className="text-sm text-[#66727A] mt-2 max-w-2xl">
             Where citizens don't just see a generic status label—they see the assigned officer, photographic proof of work, and verify resolution before closure.
@@ -179,8 +175,8 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Tile 3: Live On-Duty Officer Card (Spans 4 cols) */}
-          <div className="md:col-span-4 bg-white rounded-2xl border border-[#D5D7D4] p-6 shadow-xs flex flex-col justify-between">
+          {/* Tile 3: Live On-Duty Officer Card (Spans 6 cols) */}
+          <div className="md:col-span-6 bg-white rounded-2xl border border-[#D5D7D4] p-6 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between mb-4">
               <span className="text-[11px] font-mono uppercase tracking-wider text-[#8E9BAA]">Assigned Field Staff</span>
               <span className="badge badge-resolved text-[9px]">ONLINE</span>
@@ -202,8 +198,8 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Tile 4: Average Resolution Performance (Spans 4 cols) */}
-          <div className="md:col-span-4 bg-white rounded-2xl border border-[#D5D7D4] p-6 shadow-xs flex flex-col justify-between">
+          {/* Tile 4: Average Resolution Performance (Spans 6 cols) */}
+          <div className="md:col-span-6 bg-white rounded-2xl border border-[#D5D7D4] p-6 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[11px] font-mono uppercase tracking-wider text-[#8E9BAA]">Turnaround SLA</span>
               <span className="text-xs font-bold text-[#C47A32]">Target: &lt; 5 Days</span>
@@ -225,49 +221,6 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Tile 5: Live Database Status (Spans 4 cols) */}
-          <div className="md:col-span-4 bg-[#0B2742] text-white rounded-2xl border border-white/10 p-6 shadow-xs flex flex-col justify-between relative overflow-hidden">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-widest">Database Engine</span>
-              <span className="pulse-dot"></span>
-            </div>
-
-            <div>
-              <div className="text-2xl font-bold font-display text-white mb-1">MongoDB Atlas</div>
-              <p className="text-xs text-white/70 leading-relaxed">
-                Live replica set cluster with JWT auth tokens, salted bcrypt hashing, and Multer binary isolation.
-              </p>
-            </div>
-
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-white/50 font-mono">
-              <span>Collection: civicwatch</span>
-              <span className="text-emerald-400">Connected ✓</span>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ── CATEGORY QUICK GRID ────────────────────────────────────────── */}
-      <section id="categories" className="py-12 px-6 max-w-7xl mx-auto border-t border-[#D5D7D4]">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h3 className="text-2xl font-black text-[#12345B] tracking-tight">Active Issue Categories</h3>
-            <p className="text-xs text-[#66727A] mt-1">Reported issues are grouped into six core municipal domains</p>
-          </div>
-          <Link to="/register" className="text-xs font-bold text-[#C47A32] hover:underline" style={{ textDecoration: 'none' }}>
-            Report in any category →
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {issueCategories.map((c, i) => (
-            <div key={i} className="bg-white rounded-xl border border-[#D5D7D4] p-4 text-center hover:border-[#12345B] hover:shadow-md transition-all cursor-pointer">
-              <div className="text-3xl mb-2">{c.icon}</div>
-              <div className="text-xs font-bold text-[#12345B] mb-1">{c.title}</div>
-              <div className="text-[10px] text-[#8E9BAA] font-mono">{c.dept}</div>
-            </div>
-          ))}
         </div>
       </section>
 
@@ -298,6 +251,27 @@ export function LandingPage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ── CATEGORY QUICK GRID ────────────────────────────────────────── */}
+      <section id="categories" className="py-12 px-6 max-w-7xl mx-auto border-t border-[#D5D7D4]">
+        <div className="text-center mb-8">
+          <h3 className="text-2xl font-black text-[#12345B] tracking-tight">Active Issue Categories</h3>
+          <p className="text-xs text-[#66727A] mt-1">Reported issues are grouped into six core municipal domains</p>
+          <Link to="/register" className="inline-block mt-3 text-xs font-bold text-[#C47A32] hover:underline" style={{ textDecoration: 'none' }}>
+            Report in any category →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          {issueCategories.map((c, i) => (
+            <div key={i} className="bg-white rounded-xl border border-[#D5D7D4] p-4 text-center">
+              <div className="text-3xl mb-2">{c.icon}</div>
+              <div className="text-xs font-bold text-[#12345B] mb-1">{c.title}</div>
+              <div className="text-[10px] text-[#8E9BAA] font-mono">{c.dept}</div>
+            </div>
+          ))}
         </div>
       </section>
 
