@@ -115,7 +115,7 @@ export function LandingPage() {
       </nav>
 
       {/* ── BENTO GRID HERO ─────────────────────────────────────────── */}
-      <section id="bento-overview" className="pt-10 pb-16 px-6 max-w-7xl mx-auto">
+      <section id="bento-overview" className="pt-10 pb-8 px-6 max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-4xl sm:text-5xl font-black text-[#12345B] tracking-tight leading-none font-display">
             The Transparent Civic Operating System
@@ -274,7 +274,7 @@ export function LandingPage() {
       </section>
 
       {/* ── COMMUNITY STORIES ───────────────────────────────────────── */}
-      <section id="success-stories" className="py-16 bg-[#EFEDE8] border-y border-[#D5D7D4]">
+      <section id="success-stories" className="pt-8 pb-12 bg-[#EFEDE8] border-y border-[#D5D7D4]">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex items-end justify-between gap-4 mb-8">
             <div className="max-w-2xl">
@@ -306,21 +306,21 @@ export function LandingPage() {
 
           <div
             ref={storiesTrackRef}
-            className="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3"
+            className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3"
             aria-label="Illustrative civic improvement stories"
           >
             {resolutionStories.map(story => (
               <article
                 key={story.title}
-                className="snap-start shrink-0 basis-[85%] sm:basis-[46%] lg:basis-[32%] bg-white rounded-2xl border border-[#D5D7D4] shadow-xs overflow-hidden flex flex-col"
+                className="snap-start shrink-0 basis-[78%] sm:basis-[42%] lg:basis-[28%] bg-white rounded-2xl border border-[#D5D7D4] shadow-xs overflow-hidden flex flex-col"
               >
                 <img
                   src={story.image}
                   alt={story.imageAlt}
                   loading="lazy"
-                  className="w-full aspect-[16/10] object-contain bg-[#F6F5F1]"
+                  className="w-full h-44 sm:h-48 object-contain bg-[#F6F5F1]"
                 />
-                <div className="p-5 flex flex-col flex-1">
+                <div className="p-4 flex flex-col flex-1">
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#C47A32]">
                       Sample story
@@ -329,8 +329,8 @@ export function LandingPage() {
                       {story.category}
                     </span>
                   </div>
-                  <h3 className="font-bold text-base text-[#12345B] mb-2">{story.title}</h3>
-                  <blockquote className="text-sm text-[#66727A] leading-relaxed">
+                  <h3 className="font-bold text-sm text-[#12345B] mb-2">{story.title}</h3>
+                  <blockquote className="text-xs text-[#66727A] leading-relaxed">
                     “{story.feedback}”
                   </blockquote>
                   <div className="mt-auto pt-4 flex items-center justify-between gap-2 text-[10px] text-[#8E9BAA]">
