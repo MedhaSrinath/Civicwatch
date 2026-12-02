@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 function CivicLogo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
@@ -11,18 +11,68 @@ function CivicLogo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   );
 }
 
+const resolutionStories = [
+  {
+    title: 'Neighbourhood waste cleared',
+    category: 'Waste management',
+    image: '/images/resolution-stories/waste-cleanup-before-after.png',
+    imageAlt: 'Before-and-after view of roadside waste cleanup',
+    feedback: 'I reported the overflowing waste near our street. The cleaned-up lane feels safer and more welcoming.',
+    timeline: 'Example timeline: 2 days'
+  },
+  {
+    title: 'Pothole patched',
+    category: 'Roads and potholes',
+    image: '/images/resolution-stories/pothole-repair-before-after.png',
+    imageAlt: 'Before-and-after view of a pothole repair',
+    feedback: 'I reported a pothole on my daily route. The repair made the road safer for two-wheelers and pedestrians.',
+    timeline: 'Example timeline: 3 days'
+  },
+  {
+    title: 'Footpath made easier to use',
+    category: 'Pedestrian access',
+    image: '/images/resolution-stories/footpath-repair-before-after.png',
+    imageAlt: 'Before-and-after view of a repaired footpath',
+    feedback: 'The broken stretch near my bus stop was difficult to walk on. The repaired path is much easier to use.',
+    timeline: 'Example timeline: 4 days'
+  },
+  {
+    title: 'Community corner cleaned up',
+    category: 'Public spaces',
+    image: '/images/resolution-stories/community-cleanup-before-after.png',
+    imageAlt: 'Before-and-after view of a cleaned neighbourhood corner',
+    feedback: 'The waste hotspot near our lane was cleared. The change is visible to everyone who passes by.',
+    timeline: 'Example timeline: 2 days'
+  },
+  {
+    title: 'Roadside litter removed',
+    category: 'Waste management',
+    image: '/images/resolution-stories/market-cleanup-before-after.png',
+    imageAlt: 'Before-and-after view of a roadside cleanup',
+    feedback: 'I reported the littered roadside near local shops. A cleaner street leaves more room for people walking.',
+    timeline: 'Example timeline: 3 days'
+  },
+  {
+    title: 'Damaged road surface repaired',
+    category: 'Roads and potholes',
+    image: '/images/resolution-stories/road-repair-before-after.png',
+    imageAlt: 'Before-and-after view of a patched road surface',
+    feedback: 'I flagged a damaged patch on our busy road. The smoother surface makes this route more comfortable.',
+    timeline: 'Example timeline: 2 days'
+  }
+];
+
 export function LandingPage() {
   const [sliderPos, setSliderPos] = useState(50);
   const selectedWard = 'Ward 104 (Indiranagar)';
+  const storiesTrackRef = useRef<HTMLDivElement>(null);
 
-  const issueCategories = [
-    { title: 'Roads & Potholes', icon: '🕳️', count: 142, dept: 'Infrastructure' },
-    { title: 'Waste Management', icon: '🗑️', count: 89, dept: 'Sanitation' },
-    { title: 'Street Lighting', icon: '💡', count: 64, dept: 'Electricity' },
-    { title: 'Drainage & Stormwater', icon: '🌊', count: 53, dept: 'Drainage' },
-    { title: 'Water Feeder Pipes', icon: '💧', count: 38, dept: 'Water Supply' },
-    { title: 'Pedestrian Footpaths', icon: '🚧', count: 31, dept: 'Public Works' }
-  ];
+  const scrollStories = (direction: -1 | 1) => {
+    storiesTrackRef.current?.scrollBy({
+      left: direction * storiesTrackRef.current.clientWidth * 0.8,
+      behavior: 'smooth'
+    });
+  };
 
   return (
     <div className="min-h-screen selection:bg-[#C47A32]/20" style={{ background: '#F4F3EF', fontFamily: 'var(--font-body)' }}>
@@ -50,8 +100,7 @@ export function LandingPage() {
             <CivicLogo size="md" />
             <div className="hidden md:flex items-center gap-6 text-[13px] font-semibold text-[#66727A]">
               <a href="#bento-overview" className="hover:text-[#12345B] transition-colors">Overview</a>
-              <a href="#how-it-works" className="hover:text-[#12345B] transition-colors">How It Works</a>
-              <a href="#categories" className="hover:text-[#12345B] transition-colors">Categories</a>
+              <a href="#success-stories" className="hover:text-[#12345B] transition-colors">Community Stories</a>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -224,54 +273,77 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ── 4-STEP PROTOCOL ──────────────────────────────────────────── */}
-      <section id="how-it-works" className="py-16 bg-[#EFEDE8] border-y border-[#D5D7D4]">
+      {/* ── COMMUNITY STORIES ───────────────────────────────────────── */}
+      <section id="success-stories" className="py-16 bg-[#EFEDE8] border-y border-[#D5D7D4]">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="max-w-xl mx-auto text-center mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#C47A32]">Resolution Protocol</span>
-            <h2 className="text-3xl font-black text-[#12345B] tracking-tight mt-1">How Complaints Progress</h2>
+          <div className="flex items-end justify-between gap-4 mb-8">
+            <div className="max-w-2xl">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#C47A32]">Civic change, close to home</span>
+              <h2 className="text-3xl font-black text-[#12345B] tracking-tight mt-1">Small fixes. Everyday difference.</h2>
+              <p className="text-xs text-[#66727A] mt-2">
+                India-focused examples of neighbourhood cleanups and safer streets.
+              </p>
+            </div>
+            <div className="hidden sm:flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => scrollStories(-1)}
+                aria-label="Scroll to previous community stories"
+                className="w-9 h-9 rounded-full border border-[#D5D7D4] bg-white text-[#12345B] hover:bg-[#F6F5F1] transition-colors cursor-pointer"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollStories(1)}
+                aria-label="Scroll to next community stories"
+                className="w-9 h-9 rounded-full border border-[#D5D7D4] bg-white text-[#12345B] hover:bg-[#F6F5F1] transition-colors cursor-pointer"
+              >
+                →
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-            {[
-              { num: '01', title: 'Citizen Reports', desc: 'Upload photo and landmark. Ticket status starts at Pending with clear explanation.', tag: 'Citizen' },
-              { num: '02', title: 'Admin Assigns', desc: 'Administrator assigns department and specific officer. Status changes to Assigned.', tag: 'Admin' },
-              { num: '03', title: 'Officer Resolves', desc: 'Officer updates progress notes, uploads resolution photo, and marks Resolved.', tag: 'Officer' },
-              { num: '04', title: 'Citizen Verifies', desc: 'Citizen inspects the fix. Confirm to close, or dispute with remarks to reopen.', tag: 'Verification' }
-            ].map((p, idx) => (
-              <div key={idx} className="bg-white rounded-xl p-5 border border-[#D5D7D4] shadow-xs flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-2xl font-black text-[#12345B]/30 font-display">{p.num}</span>
-                    <span className="badge badge-reported text-[9px]">{p.tag}</span>
+          <div
+            ref={storiesTrackRef}
+            className="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3"
+            aria-label="Illustrative civic improvement stories"
+          >
+            {resolutionStories.map(story => (
+              <article
+                key={story.title}
+                className="snap-start shrink-0 basis-[85%] sm:basis-[46%] lg:basis-[32%] bg-white rounded-2xl border border-[#D5D7D4] shadow-xs overflow-hidden flex flex-col"
+              >
+                <img
+                  src={story.image}
+                  alt={story.imageAlt}
+                  loading="lazy"
+                  className="w-full aspect-[16/10] object-contain bg-[#F6F5F1]"
+                />
+                <div className="p-5 flex flex-col flex-1">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#C47A32]">
+                      Sample story
+                    </span>
+                    <span className="text-[10px] font-semibold text-[#66727A]">
+                      {story.category}
+                    </span>
                   </div>
-                  <h4 className="font-bold text-sm text-[#12345B] mb-1.5">{p.title}</h4>
-                  <p className="text-xs text-[#66727A] leading-relaxed">{p.desc}</p>
+                  <h3 className="font-bold text-base text-[#12345B] mb-2">{story.title}</h3>
+                  <blockquote className="text-sm text-[#66727A] leading-relaxed">
+                    “{story.feedback}”
+                  </blockquote>
+                  <div className="mt-auto pt-4 flex items-center justify-between gap-2 text-[10px] text-[#8E9BAA]">
+                    <span>Illustrative feedback · India</span>
+                    <span className="font-semibold text-[#3F6B52]">{story.timeline}</span>
+                  </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ── CATEGORY QUICK GRID ────────────────────────────────────────── */}
-      <section id="categories" className="py-12 px-6 max-w-7xl mx-auto border-t border-[#D5D7D4]">
-        <div className="text-center mb-8">
-          <h3 className="text-2xl font-black text-[#12345B] tracking-tight">Active Issue Categories</h3>
-          <p className="text-xs text-[#66727A] mt-1">Reported issues are grouped into six core municipal domains</p>
-          <Link to="/register" className="inline-block mt-3 text-xs font-bold text-[#C47A32] hover:underline" style={{ textDecoration: 'none' }}>
-            Report in any category →
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {issueCategories.map((c, i) => (
-            <div key={i} className="bg-white rounded-xl border border-[#D5D7D4] p-4 text-center">
-              <div className="text-3xl mb-2">{c.icon}</div>
-              <div className="text-xs font-bold text-[#12345B] mb-1">{c.title}</div>
-              <div className="text-[10px] text-[#8E9BAA] font-mono">{c.dept}</div>
-            </div>
-          ))}
+          <p className="text-[11px] text-[#66727A] mt-4">
+            Demo content: images, quotes, and timelines are illustrative examples, not verified citizen submissions or actual resolution records.
+          </p>
         </div>
       </section>
 

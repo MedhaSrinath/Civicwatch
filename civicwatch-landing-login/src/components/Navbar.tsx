@@ -58,7 +58,9 @@ export function Navbar() {
           <Link to="/" style={{ textDecoration: 'none' }} className="hover:opacity-95 transition-opacity">
             <CivicLogo size="md" />
           </Link>
+        </div>
 
+        <div className="flex items-center gap-4">
           {user && (
             <nav className="hidden sm:flex items-center gap-1">
               <Link
@@ -87,9 +89,6 @@ export function Navbar() {
               )}
             </nav>
           )}
-        </div>
-
-        <div className="flex items-center gap-4">
           {user ? (
             <div className="relative" ref={accountMenuRef}>
               <button
