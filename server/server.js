@@ -7,9 +7,7 @@ const path = require('path');
 require('dotenv').config();
 
 const connectDB = require('./config/db');
-
-// Connect to database
-connectDB();
+const Category = require('./models/Category');
 
 const app = express();
 
@@ -30,6 +28,7 @@ app.use('/api/complaints', require('./routes/complaints'));
 app.use('/api/departments', require('./routes/departments'));
 app.use('/api/categories', require('./routes/categories'));
 app.use('/api/users', require('./routes/users'));
+app.use('/api/notifications', require('./routes/notifications'));
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -57,6 +56,22 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`CivicWatch server running on port ${PORT}`);
-});
+
+const startServer = async () => {
+  try {
+    await connectDB();
+    await Category.updateOne(
+      { name: 'Other' },
+      { $setOnInsert: { description: 'Civic issues not covered by another category' } },
+      { upsert: true }
+    );
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`CivicWatch server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error('Server initialization error:', error);
+    process.exit(1);
+  }
+};
+
+startServer();

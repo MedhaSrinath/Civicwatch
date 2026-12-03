@@ -1,5 +1,6 @@
 const Complaint = require('../models/Complaint');
 const { validationResult } = require('express-validator');
+const { notifyAdmins, notifyUsers } = require('../utils/notifications');
 
 // @desc    Create a new complaint
 // @route   POST /api/complaints
@@ -42,6 +43,13 @@ const createComplaint = async (req, res) => {
     const populated = await Complaint.findById(complaint._id)
       .populate('citizen', 'name email')
       .populate('category', 'name');
+
+    await notifyAdmins({
+      complaint: complaint._id,
+      type: 'new_complaint',
+      title: 'New complaint reported',
+      message: `${req.user.name} reported "${complaint.title}".`
+    });
 
     res.status(201).json(populated);
   } catch (error) {
@@ -150,6 +158,15 @@ const assignComplaint = async (req, res) => {
       .populate('department', 'name')
       .populate('assignedOfficer', 'name email');
 
+    if (assignedOfficer) {
+      await notifyUsers([assignedOfficer, complaint.citizen], {
+        complaint: complaint._id,
+        type: 'assigned',
+        title: 'Complaint assigned',
+        message: `"${complaint.title}" has been assigned to an officer.`
+      });
+    }
+
     res.json(updated);
   } catch (error) {
     console.error('Assign complaint error:', error);
@@ -214,6 +231,13 @@ const updateComplaintStatus = async (req, res) => {
       .populate('department', 'name')
       .populate('assignedOfficer', 'name email');
 
+    await notifyUsers([complaint.citizen], {
+      complaint: complaint._id,
+      type: 'status_update',
+      title: `Complaint ${status.toLowerCase()}`,
+      message: `"${complaint.title}" is now ${status.toLowerCase()}.`
+    });
+
     res.json(updated);
   } catch (error) {
     console.error('Update status error:', error);
@@ -276,6 +300,22 @@ const citizenFeedback = async (req, res) => {
       .populate('category', 'name')
       .populate('department', 'name')
       .populate('assignedOfficer', 'name email');
+
+    if (complaint.assignedOfficer) {
+      await notifyUsers([complaint.assignedOfficer], {
+        complaint: complaint._id,
+        type: 'citizen_feedback',
+        title: feedback === 'confirmed' ? 'Resolution confirmed' : 'Complaint reopened',
+        message: `The citizen ${feedback === 'confirmed' ? 'confirmed the resolution for' : 'reopened'} "${complaint.title}".`
+      });
+    } else {
+      await notifyAdmins({
+        complaint: complaint._id,
+        type: 'citizen_feedback',
+        title: feedback === 'confirmed' ? 'Resolution confirmed' : 'Complaint reopened',
+        message: `The citizen ${feedback === 'confirmed' ? 'confirmed the resolution for' : 'reopened'} "${complaint.title}".`
+      });
+    }
 
     res.json(updated);
   } catch (error) {

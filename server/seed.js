@@ -39,7 +39,8 @@ const seedData = async () => {
       { name: 'Streetlights', description: 'Broken or non-functional streetlights' },
       { name: 'Drainage', description: 'Blocked or overflowing drainage' },
       { name: 'Water Leakage', description: 'Water pipe leaks and supply issues' },
-      { name: 'Damaged Roads', description: 'Severely damaged or broken roads' }
+      { name: 'Damaged Roads', description: 'Severely damaged or broken roads' },
+      { name: 'Other', description: 'Civic issues not covered by another category' }
     ]);
     console.log(`Created ${categories.length} categories`);
 

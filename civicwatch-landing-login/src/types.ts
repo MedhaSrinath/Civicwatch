@@ -88,3 +88,17 @@ export interface Stats {
     count: number;
   }[];
 }
+
+export interface NotificationItem {
+  _id: string;
+  complaint: {
+    _id: string;
+    complaintId: string;
+    title: string;
+  } | null;
+  type: 'new_complaint' | 'assigned' | 'status_update' | 'citizen_feedback';
+  title: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
