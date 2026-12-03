@@ -29,6 +29,10 @@ export function RegisterPage() {
       setError('Passwords do not match.');
       return;
     }
+    if (phone && !/^\d{10}$/.test(phone)) {
+      setError('Mobile number must be exactly 10 digits.');
+      return;
+    }
 
     try {
       setLoading(true);
@@ -143,7 +147,10 @@ export function RegisterPage() {
                   className="form-input rounded-lg text-sm"
                   placeholder="9876543210"
                   value={phone}
-                  onChange={e => { setPhone(e.target.value); setError(''); }}
+                  inputMode="numeric"
+                  maxLength={10}
+                  pattern="[0-9]{10}"
+                  onChange={e => { setPhone(e.target.value.replace(/\D/g, '').slice(0, 10)); setError(''); }}
                 />
               </div>
 
